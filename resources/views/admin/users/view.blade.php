@@ -1,0 +1,204 @@
+@extends('layouts.admin.app')
+@section('content')
+<div class="page-inner">
+	<div class="page-header">
+		<h4 class="page-title">Users</h4>
+		<ul class="breadcrumbs">
+			<li class="nav-home">
+				<a href="{{  @route('admin.dashboard-page') }}">
+					<i class="flaticon-home"></i>
+				</a>
+			</li>
+			<li class="separator">
+				<i class="flaticon-right-arrow"></i>
+			</li>
+			<li class="nav-item">
+				<a href="{{  @route('admin.users-index-page') }}">Users</a>
+			</li>
+			<li class="separator">
+				<i class="flaticon-right-arrow"></i>
+			</li>
+			<li class="nav-item">
+				<a href="#">User View</a>
+			</li>
+		</ul>
+	</div>
+	<div class="row">
+		<div class="col-md-8">
+			<div class="card card-with-nav">
+                <div class="card-header">
+                    <div class="row row-nav-line">
+                        <ul class="nav nav-tabs nav-line nav-color-secondary" role="tablist">
+                            <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#profile" role="tab" id="profile-tab" aria-selected="false">User Details</a></li>
+                            <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#settings" role="tab" aria-selected="false">Bookings</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="tab-content">
+                    <div class="tab-pane active" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group form-group-default">
+                                        <label>Name</label>
+                                        @if(isset($user->name) && !is_null($user->name))
+                                            <p class="mt-2 mb-0">{{$user->name}}</p>
+                                        @else
+                                            <p class="mt-2 mb-0">NA</p>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group form-group-default">
+                                        <label>Email</label>
+                                        @if(isset($user->email) && !is_null($user->email))
+                                            <p class="mt-2 mb-0">{{$user->email}}</p>
+                                        @else
+                                            <p class="mt-2 mb-0">NA</p>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group form-group-default">
+                                        <label>Phone Number</label>
+                                        @if(isset($user->phone_number) && !is_null($user->phone_number))
+                                            <p class="mt-2 mb-0">{{$user->phone_number}}</p>
+                                        @else
+                                            <p class="mt-2 mb-0">NA</p>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group form-group-default">
+                                        <label>Address</label>
+                                        @if(isset($user->address) && !is_null($user->address))
+                                            <p class="mt-2 mb-0">{{$user->address}}</p>
+                                        @else
+                                            <p class="mt-2 mb-0">NA</p>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group form-group-default">
+                                        <label>City</label>
+                                        @if(isset($user->city_data->city_name) && !is_null($user->city_data->city_name))
+                                            <p class="mt-2 mb-0">{{$user->city_data->city_name}}</p>
+                                        @else
+                                            <p class="mt-2 mb-0">NA</p>
+                                        @endif
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group form-group-default">
+                                        <label>State</label>
+                                        @if(isset($user->state_data->state_name) && !is_null($user->state_data->state_name))
+                                            <p class="mt-2 mb-0">{{$user->state_data->state_name}}</p>
+                                        @else
+                                            <p class="mt-2 mb-0">NA</p>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="settings" role="tabpanel" aria-labelledby="settings-tab">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered yajra-datatable w-100">
+                                    <thead>
+                                        <tr>
+                                            <th>No</th>
+                                            <th>Booking Mode</th>
+                                            <th>Booking ID</th>
+                                            <th>Booking Date</th>
+                                            <th>Vehicle</th>
+                                            <th>Vehicle Type</th>
+                                            <th>Pick Location</th>
+                                            <th>Drop Location</th>
+                                            <th>Booking Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>            
+		</div>
+        <div class="col-md-4">
+			<div class="card card-profile card-secondary">
+				<div class="card-header" style="background-image: url('<?php echo URL::asset("admin-assets/img/blogpost.jpg") ?>')">
+					<div class="profile-picture">
+						<div class="avatar avatar-xl">
+							@if(isset($user->profile_picture) && !is_null($user->profile_picture))
+        						<img src="{{ URL::asset($user->profile_picture) }}" alt="..." class="avatar-img rounded-circle">
+        					@else
+        						<img src="{{ URL::asset('admin-assets/img/profile.jpg') }}" alt="..." class="avatar-img rounded-circle">
+        					@endif
+						</div>
+					</div>
+				</div>
+				<div class="card-body">
+					<div class="user-profile text-center">
+						<div class="name">
+                            {{ $user->name }}
+                        </div>
+						<div class="job">
+                            <i class="fa fa-envelope" aria-hidden="true"></i>
+                            <p>{{ $user->email }}</p>
+                        </div>
+						<div class="job">
+                            <i class="fa fa-phone" aria-hidden="true"></i>
+                            <p>{{ $user->phone_number }}</p>
+                        </div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+@endsection
+@section('script')
+    @if(isset($user->id) && !is_null($user->id))
+        <script type="text/javascript">
+        $(function () {
+            var table = $('.yajra-datatable').DataTable({
+                dom: 'Bfrtip',
+                buttons: [
+                    'copyHtml5',
+                    'excelHtml5',
+                    'pdfHtml5',
+                    'csvHtml5',
+                ],
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url  : "{{ @route('admin.get-user-rides-page',['id'=>$user->id]) }}",
+                    type : 'POST'
+                },
+                columns: [
+                    {data: 'DT_RowIndex', name: 'DT_RowIndex'},
+                    {data: 'booking_mode', name: 'booking_mode'},
+                    {data: 'ride_uid', name: 'ride_uid'},
+                    {data: 'ride_date', name: 'ride_date'},
+                    {data: 'car_name', name: 'car_name'},
+                    {data: 'car_type', name: 'car_type'},
+                    {data: 'pickup_location', name: 'pickup_location'},
+                    {data: 'drop_location', name: 'drop_location'},
+                    {data: 'ride_status', name: 'ride_status'},
+                    {
+                        data: 'action', 
+                        name: 'action', 
+                        orderable: true, 
+                        searchable: true
+                    },
+                ]
+            });
+            $('.dt-button').addClass('btn btn-primary btn-sm text-white');
+        });
+        </script>
+    @endif
+@endsection

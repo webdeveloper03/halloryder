@@ -1,0 +1,419 @@
+$('#select2').select2();
+$('#drop_state').select2();
+$('#drop_city').select2();
+$('#pickup_city').select2();
+$('input[type=radio][name=ride_type]').change(function() {
+    if (this.value == 3) {
+        $('.per_seat').removeClass('hide');
+        $('#per_seat_elem').attr('required',true);
+    }else{
+        $('.per_seat').addClass('hide');
+        $('#per_seat_elem').attr('required',false);
+    }
+    if (this.value == 1){
+        $('.service_type').text('One Way Trip');
+    }
+    else if(this.value == 2){
+        $('.service_type').text('Round Way Trip');
+    }
+    else{
+        $('.service_type').text('Shared Trip');
+    }
+    check_ride_price();
+});
+$(document).on('change','#select2',function(){
+    $('.startup_loc').text("");
+    $city_name = 'NA';
+    if(typeof $('#pickup_city').find(':selected').attr('data-city_name') !== "undefined"){
+        $city_name = $('#pickup_city').find(':selected').attr('data-city_name');
+    }
+    $state_name = 'NA';
+    if(typeof $('#select2').find(':selected').attr('data-state_name') !== "undefined"){
+        $state_name = $('#select2').find(':selected').attr('data-state_name')
+    }
+    $('.startup_loc').text( $state_name + '/' + $city_name);
+    $.ajax({
+        url : '/get-booking-city',
+        type : 'POST',
+        data : { state_id : $(this).val() },
+        success : function(result){
+            $('#pickup_city').html(result);
+        }
+    });
+    check_ride_price();
+});
+$(document).on('change','#drop_state',function(){
+    $drop_city_name = 'NA';
+    if(typeof $('#drop_city').find(':selected').attr('data-city_name') !== "undefined"){
+        $drop_city_name = $('#drop_city').find(':selected').attr('data-city_name');
+    }
+    $drop_state_name = 'NA';
+    if(typeof $('#drop_state').find(':selected').attr('data-state_name') !== "undefined"){
+        $drop_state_name = $('#drop_state').find(':selected').attr('data-state_name')
+    }
+    $('.end_loc').text( $drop_state_name + '/' + $drop_city_name);
+    $.ajax({
+        url : '/get-booking-city',
+        type : 'POST',
+        data : { state_id : $(this).val() },
+        success : function(result){
+            $('#drop_city').html(result);
+        }
+    });
+    check_ride_price();
+});
+$(document).on('change','#pickup_city',function(){
+    $('.startup_loc').text("");
+    $city_name = 'NA';
+    if(typeof $('#pickup_city').find(':selected').attr('data-city_name') !== "undefined"){
+        $city_name = $('#pickup_city').find(':selected').attr('data-city_name');
+    }
+    $state_name = 'NA';
+    if(typeof $('#select2').find(':selected').attr('data-state_name') !== "undefined"){
+        $state_name = $('#select2').find(':selected').attr('data-state_name')
+    }
+    $('.startup_loc').text( $state_name + '/' + $city_name);
+    check_ride_price();
+});
+$(document).on('change','#drop_city',function(){
+    $drop_city_name = 'NA';
+    if(typeof $('#drop_city').find(':selected').attr('data-city_name') !== "undefined"){
+        $drop_city_name = $('#drop_city').find(':selected').attr('data-city_name');
+    }
+    $drop_state_name = 'NA';
+    if(typeof $('#drop_state').find(':selected').attr('data-state_name') !== "undefined"){
+        $drop_state_name = $('#drop_state').find(':selected').attr('data-state_name')
+    }
+    $('.end_loc').text( $drop_state_name + '/' + $drop_city_name);
+    check_ride_price();
+});
+$('.booking-frm').validate({
+    rules: {
+        phone_number: {
+            required: true,
+            digits: true
+        }
+    },
+    messages: {
+        phone_number: {
+            required: "Please enter your mobile number",
+            digits:"Please enter numbers only"
+        }
+    },
+    errorPlacement: function(error, element) {
+        if (element.attr("name") == "ride_type") {
+            error.appendTo($("#everything2"));
+        } else {
+            error.insertAfter(element)
+        }
+        if (element.attr("name") == "book_terms") {
+            error.appendTo($("#book_terms_error"));
+        } else {
+            error.insertAfter(element)
+        }
+    },
+    submitHandler: function (form) {
+        $form = form;
+        $('.book-btn').attr('disabled',true);
+        $('.book-btn').html(`Loading... <i class="fa fa-arrow-circle-right" aria-hidden="true"></i>`);
+        $.ajax({
+            url  : '/check-price-exists',
+            type : 'POST',
+            data : { 
+                pickup_city : $('#pickup_city').val(), 
+                drop_city : $('#drop_city').val(), 
+                pickup_state : $('#select2').val(), 
+                drop_state : $('#drop_state').val(),
+                ride_type : $("input[name='ride_type']:checked").val(),
+                seats_count : $('#per_seat_elem').val(),
+            },
+            success : function(data){
+                const ride_type = $("input[name='ride_type']:checked").val();
+                const seats_count = $('#per_seat_elem').val();
+                if(!$.isEmptyObject(data.price)){
+                    var price = data.price.sale_price
+                    if(ride_type == '3'){
+                        $('.per_seats_li').removeClass('hide');
+                        $('.per_seats_price').text('₹ '+price);
+                        price = parseInt(price) * parseInt(seats_count);
+                    }else{
+                        $('.per_seats_li').addClass('hide');
+                        $('.per_seats_price').text('₹ 0.00');
+                    }
+                    if(isNaN(price)) {
+                        var price = 0;
+                    }
+                    $('#total_amount').val(price);
+                    $('#sub_total_amount').val(price);
+                }
+                if(!data.is_driver_found){
+                    $('.book-btn').attr('disabled',true);
+                    $('.book-btn').html(`Loading... <i class="fa fa-arrow-circle-right" aria-hidden="true"></i>`);
+                    unavailable_booking();
+                }else{
+                    $('.book-btn').attr('disabled',true);
+                    $('.book-btn').html(`Loading... <i class="fa fa-arrow-circle-right" aria-hidden="true"></i>`);
+                    if(!$.isEmptyObject(data.price)){
+                        $('#trip_id').val(data.driver.id);
+                        mackpyment();
+                    }else{
+                        unavailable_booking();
+                    }
+                }
+            }
+        });
+    }
+});
+function check_ride_price() {
+    var $site_url = $("meta[name='site_url']").attr("content");
+    $('.ride_total').text('₹ 0.00');
+    $('.ride_sub_total').text('₹ 0.00');
+    $('.driver_name').text('NA');
+    $('.car_type_name').text('NA');
+    $('.car_name').text('NA');
+    $('.car_reg_no').text('NA');
+    $('.driver_image').text('NA');
+    $.ajax({
+        url  : '/check-price-exists',
+        type : 'POST',
+        data : { 
+            pickup_city : $('#pickup_city').val(), 
+            drop_city : $('#drop_city').val(), 
+            pickup_state : $('#select2').val(), 
+            drop_state : $('#drop_state').val(),
+            ride_type : $("input[name='ride_type']:checked").val(),
+            seats_count : $('#per_seat_elem').val(),
+        },
+        success : function(data){
+            if(!$.isEmptyObject(data.price)){
+                $('.price_info').removeClass('hide');
+                const ride_type = $("input[name='ride_type']:checked").val();
+                const seats_count = $('#per_seat_elem').val();
+                var price = data.price.sale_price
+                if(ride_type == '3'){
+                    $('.per_seats_li').removeClass('hide');
+                    $('.per_seats_price').text('₹ '+price);
+                    price = parseInt(price) * parseInt(seats_count);
+                }else{
+                    $('.per_seats_li').addClass('hide');
+                    $('.per_seats_price').text('₹ 0.00');
+                }
+                if(isNaN(price)) {
+                    var price = '0.00';
+                }
+                $('#total_amount').val(price);
+                $('#sub_total_amount').val(price);
+                $('.ride_total').text('₹ '+price);
+                $('.ride_sub_total').text('₹ '+price);
+                if($.isEmptyObject(data.is_driver_found)){
+                    if($.isEmptyObject(data.driver) == false){
+                        $('.driver_info').removeClass('hide');
+                        let driver_details = data.driver.driver_details;
+                        $('.driver_name').text(driver_details.name);
+                        if(!$.isEmptyObject(driver_details.profile_picture)){
+                            $('.driver_image').html(`<img src="${$site_url}/${driver_details.profile_picture}" height="50" width="50" />`);
+                        }else{
+                            $('.driver_image').text('NA');
+                        }
+                        $('#trip_id').val(data.driver.id);
+                        if($.isEmptyObject(data.driver.car_type_details) == false){
+                            let car_type_details = data.driver.car_type_details;
+                            $('.car_type_name').text(car_type_details.type_name);
+                        }
+                        if($.isEmptyObject(data.driver.car_details) == false){
+                            let car_details = data.driver.car_details;
+                            $('.car_name').text(car_details.car_name);
+                            $('.car_reg_no').text(car_details.car_reg_number);
+                        }
+                    }else{
+                        $('.driver_info').addClass('hide');
+                    }
+                }
+            }else{
+                $('#total_amount').val(0);
+                $('#sub_total_amount').val(0);
+                $('.ride_total').text('₹ 0.00');
+                $('.ride_sub_total').text('₹ 0.00');
+                $('.price_info').addClass('hide');
+                $('.driver_info').addClass('hide');
+            }
+        }
+    });
+}
+function unavailable_booking() {
+    Swal.fire({
+        title: 'Please Wait!',
+        html: 'Processing...',
+        allowOutsideClick: false,
+        showCancelButton: false,
+        showConfirmButton: false,
+        onBeforeOpen: () => {
+            Swal.showLoading()
+        },
+    });
+    var amount = $('#total_amount').val();
+    var sub_tot_amount = $('#sub_total_amount').val();
+    var total_amount = amount * 100;
+    var logo = null;
+    $.ajax({
+        url  : '/booking-payment',
+        type: 'POST',
+        data: { 
+            payment :  $('.radio-input:checked').val() , 
+            total_amount : amount,
+            sub_total_amount : sub_tot_amount,
+            pickup_city : $('#pickup_city').val(), 
+            drop_city : $('#drop_city').val(), 
+            pickup_state : $('#select2').val(), 
+            drop_state : $('#drop_state').val(),
+            ride_type : $("input[name='ride_type']:checked").val(),
+            trip_id: $("#trip_id").val(),
+            ride_date: $('#pickup_date').val(),
+            ride_time: $('#pickup_time').val(),
+            seats_count: $('#per_seat_elem').val(),
+            email : $('#email').val(),
+            name : $('#name').val(),
+            phone_number : $('#phone_number').val(),
+        },
+        success: function(data) {
+            if(data.status === 'success'){
+                Swal.fire({
+                    title: "Success",
+                    text: data.success,
+                    icon: "success"
+                });
+                setTimeout(function() {
+                    window.location.href = '/user/booking-history';
+                    swal.close();
+                }, 3000);
+            }else{
+                Swal.fire({
+                    title: "Sorry",
+                    text: data.error,
+                    icon: "error"
+                });
+                setTimeout(function() {
+                    window.location.href = "/";
+                    swal.close();
+                }, 3000);
+            }
+        },
+        statusCode: {
+            500: function() {
+                Swal.fire({
+                    title: "Sorry",
+                    text: "SERVER ERROR",
+                    icon: "error"
+                });
+                setTimeout(function() {
+                    swal.close();
+                    window.location.href = "/";
+                }, 3000);
+            }
+        }
+    });
+}
+function mackpyment() {
+    Swal.fire({
+        title: 'Please Wait!',
+        html: 'Processing...',
+        allowOutsideClick: false,
+        showCancelButton: false,
+        showConfirmButton: false,
+        onBeforeOpen: () => {
+            Swal.showLoading()
+        },
+    });
+    var amount = $('#total_amount').val();
+    var sub_tot_amount = $('#sub_total_amount').val();
+    var total_amount = amount * 100;
+    var name = $('#name').val();
+    var email = $('#email').val();
+    var logo = null;
+    var options = {
+        "key": RAZORPAY_KEY,
+        "amount": total_amount,
+        "currency": "INR",
+        "name": name,
+        "description": "Payment " + $("meta[name='site_name']").attr("content"),
+        "image": logo,
+        "order_id": "",
+        "modal": {
+            "ondismiss": function(){
+                window.location.replace("/");
+            }
+        },
+        "handler": function(response) {
+            $.ajax({
+                url  : '/booking-payment',
+                type: 'POST',
+                data: { 
+                    payment :  $('.radio-input:checked').val() , 
+                    total_amount : amount,
+                    sub_total_amount : sub_tot_amount,
+                    razorpay_payment_id : response.razorpay_payment_id,
+                    pickup_city : $('#pickup_city').val(), 
+                    drop_city : $('#drop_city').val(), 
+                    pickup_state : $('#select2').val(), 
+                    drop_state : $('#drop_state').val(),
+                    ride_type : $("input[name='ride_type']:checked").val(),
+                    trip_id: $("#trip_id").val(),
+                    ride_date: $('#pickup_date').val(),
+                    ride_time: $('#pickup_time').val(),
+                    seats_count: $('#per_seat_elem').val(),
+                    email : $('#email').val(),
+                    name : $('#name').val(),
+                    phone_number : $('#phone_number').val(),
+                },
+                success: function(data) {
+                    if(data.status === 'success'){
+                        Swal.fire({
+                            title: "Success",
+                            text: data.success,
+                            icon: "success"
+                        });
+                        setTimeout(function() {
+                            swal.close();
+                            window.location.href = '/user/booking-history';
+                        }, 3000);
+                    }else{
+                        Swal.fire({
+                            title: "Sorry",
+                            text: data.error,
+                            icon: "error"
+                        });
+                        setTimeout(function() {
+                            swal.close();
+                            window.location.href = "/";
+                        }, 3000);
+                    }
+                },
+                statusCode: {
+                    500: function() {
+                        Swal.fire({
+                            title: "Sorry",
+                            text: "SERVER ERROR",
+                            icon: "error"
+                        });
+                        setTimeout(function() {
+                            swal.close();
+                            window.location.href = "/";
+                        }, 3000);
+                    } 
+                }
+            });
+        },
+        "prefill": {
+            "name": name,
+            "email": email,
+        },
+        "theme": {
+            "color": "#F37254"
+        }
+    };
+    var rzp1 = new Razorpay(options);
+    rzp1.open();
+}
+$(document).on('input','#per_seat_elem',function(){
+    check_ride_price();
+});

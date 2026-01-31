@@ -1,0 +1,187 @@
+{
+	"info": {
+		"_postman_id": "a584d9cd-c4aa-4b6f-aa24-1850f60dd7db",
+		"name": "Selfy Club Logistics API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "15930199",
+		"_collection_link": "https://interstellar-rocket-854904.postman.co/workspace/Karthi~59ef0a30-1f06-4800-bb4b-974e58bebfe1/collection/15930199-a584d9cd-c4aa-4b6f-aa24-1850f60dd7db?action=share&source=collection_link&creator=15930199"
+	},
+	"item": [
+		{
+			"name": "Check Price",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "4081ff61-2e16-4ce9-a227-491165548939",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"pickup_time\": \"02:30 pm\",\r\n    \"vehicle_type\": \"3\", // Vehicle Type ID\r\n    \"weight_slap\": \"2\", // Weight Slap ID\r\n    \"booking_type\": \"1\", // Booking Type ID\r\n    \"drop_location\": \"Gandhipuram, Tamil Nadu, India\",\r\n    \"drop_lan\": \"76.9674075\", // Drop Lan\r\n    \"drop_lat\": \"11.0175845\",// Drop Lat\r\n    \"pickup_location\": \"Ondipudur, Tamil Nadu, India\",\r\n    \"pickup_lan\": \"77.04901629999999\", // Pickup Lan\r\n    \"pickup_lat\": \"11.0032861\" // Pickup Lat\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/api/vendor/check-price",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"api",
+						"vendor",
+						"check-price"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Booking Types",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "52d3e008-edcb-4123-96b3-a540ca983f3a",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/api/vendor/booking-types",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"api",
+						"vendor",
+						"booking-types"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Weight Slaps",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "52d3e008-edcb-4123-96b3-a540ca983f3a",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/api/vendor/weight-slaps",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"api",
+						"vendor",
+						"weight-slaps"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Vehicle Types",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "4081ff61-2e16-4ce9-a227-491165548939",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{baseURL}}/api/vendor/vehicle-types",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"api",
+						"vendor",
+						"vehicle-types"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Place Order",
+			"request": {
+				"auth": {
+					"type": "bearer",
+					"bearer": [
+						{
+							"key": "token",
+							"value": "4081ff61-2e16-4ce9-a227-491165548939",
+							"type": "string"
+						}
+					]
+				},
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n    \"pickup_time\": \"06:30 pm\",\r\n    \"vehicle_type\": \"3\", // Vehicle Type ID\r\n    \"weight_slap\": \"2\", // Weight Slap ID\r\n    \"booking_type\": \"1\", // Booking Type ID\r\n    \"drop_location\": \"Gandhipuram, Tamil Nadu, India\",\r\n    \"drop_lan\": \"76.9674075\", // Drop Lan\r\n    \"drop_lat\": \"11.0175845\",// Drop Lat\r\n    \"pickup_location\": \"Ondipudur, Tamil Nadu, India\",\r\n    \"pickup_lan\": \"77.04901629999999\", // Pickup Lan\r\n    \"pickup_lat\": \"11.0032861\", // Pickup Lat\r\n    \"payment_method\": \"WALLET\",\r\n    \"delivery_cost\" : \"56.85\", // Delivery Cost from Check Price API\r\n    \"price_id\": 1, // Price ID from Check Price API\r\n    \"parcel_description\": \"Electronics\", // Description of the parcel\r\n    \"receiver_name\": \"Amit Kumar\",\r\n    \"receiver_email\": \"amit@example.com\",\r\n    \"receiver_phone\": \"9876543211\",\r\n    \"sender_name\": \"John Smith\",\r\n    \"sender_email\": \"john@example.com\",\r\n    \"sender_phone\": \"9876543210\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{baseURL}}/api/vendor/place-order",
+					"host": [
+						"{{baseURL}}"
+					],
+					"path": [
+						"api",
+						"vendor",
+						"place-order"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseURL",
+			"value": "",
+			"type": "default"
+		}
+	]
+}
