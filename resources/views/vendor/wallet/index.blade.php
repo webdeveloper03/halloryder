@@ -157,15 +157,14 @@
                 <div class="modal-body slap_modal">
                     <div class="row">
                         <div class="col-md-12">
-                            <form action="javascript:void(0);" method="POST" id="wallet_form">
-                                <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id" value=""/>
+                            <form action="{{ @route("vendor.add-wallet-balance-page") }}" method="POST" id="wallet_form">
                                 @csrf
                                 <div class="form-group">
                                     <label for="amount">Wallet Amount <span class="text-danger">*</span></label>
                                     <input type="number" class="form-control" id="amount" name="amount" data-msg-required="Please enter the wallet amount" placeholder="Enter Wallet Amount" required>
                                 </div>
                                 <div class="form-group text-center">
-                                    <button type="submit" class="btn btn-primary">Submit</button>
+                                    <button type="submit" class="btn btn-primary submit_btn">Submit</button>
                                 </div>
                             </form>
                         </div>
@@ -205,99 +204,102 @@
         },
         submitHandler: function (form) {
             // $form = form;
-            make_payment();
+            // make_payment();
+            $('.submit_btn').text('Loading...');
+            $('.submit_btn').attr('disabled',true);
+            form.submit();
         }
     });
 </script>
 <script>
-    function make_payment() {
-        $('#wallet_modal').modal('hide');
-        Swal.fire({
-            title: 'Please Wait!',
-            html: 'Processing...',
-            allowOutsideClick: false,
-            showCancelButton: false,
-            showConfirmButton: false,
-            onBeforeOpen: () => {
-                Swal.showLoading()
-            },
-        });
+    // function make_payment() {
+    //     $('#wallet_modal').modal('hide');
+    //     Swal.fire({
+    //         title: 'Please Wait!',
+    //         html: 'Processing...',
+    //         allowOutsideClick: false,
+    //         showCancelButton: false,
+    //         showConfirmButton: false,
+    //         onBeforeOpen: () => {
+    //             Swal.showLoading()
+    //         },
+    //     });
 
-        var amount = $('#amount').val();
-        var sub_tot_amount = $('#amount').val();
-        var total_amount = amount * 100;
-        var name = '{{Auth::guard("vendor")->user()->name}}';
-        var email = '{{Auth::guard("vendor")->user()->email}}';
-        var $_phone_number = '{{Auth::guard("vendor")->user()->phone_number}}';
-        var logo = null;
-        var options = {
-            "key": RAZORPAY_KEY,
-            "amount": total_amount,
-            "currency": "INR",
-            "name": name,
-            "description": "Payment " + $("meta[name='site_name']").attr("content"),
-            "image": logo,
-            "order_id": "",
-            "modal": {
-                "ondismiss": function(){
-                    window.location.reload();
-                }
-            },
-            "handler": function(response) {
-                $("#razorpay_payment_id").val(response.razorpay_payment_id);
-                $.ajax({
-                    type: 'POST',
-                    url  : '{{ @route("vendor.add-wallet-balance-page") }}',
-                    data: $('#wallet_form').serialize(),
-                    success: function(data) {
-                        // console.log(data);
-                        if(data.status === 'success'){
-                            Swal.fire({
-                                title: "Success",
-                                text: data.success,
-                                icon: "success"
-                            });
-                            setTimeout(function() {
-                                swal.close();
-                                window.location.reload();
-                            }, 3000);
-                        }else{
-                            Swal.fire({
-                                title: "Sorry",
-                                text: data.error,
-                                icon: "error"
-                            });
-                            setTimeout(function() {
-                                swal.close();
-                                window.location.reload();
-                            }, 3000);
-                        }
-                    },
-                    statusCode: {
-                        500: function() {
-                            Swal.fire({
-                                title: "Sorry",
-                                text: "SERVER ERROR",
-                                icon: "error"
-                            });
-                            setTimeout(function() {
-                                swal.close();
-                                window.location.reload();
-                            }, 3000);
-                        } 
-                    }
-                });
-            },
-            "prefill": {
-                "name": name,
-                "email": email,
-            },
-            "theme": {
-                "color": "#F37254"
-            }
-        };
-        var rzp1 = new Razorpay(options);
-        rzp1.open();
-    }
+    //     var amount = $('#amount').val();
+    //     var sub_tot_amount = $('#amount').val();
+    //     var total_amount = amount * 100;
+    //     var name = '{{Auth::guard("vendor")->user()->name}}';
+    //     var email = '{{Auth::guard("vendor")->user()->email}}';
+    //     var $_phone_number = '{{Auth::guard("vendor")->user()->phone_number}}';
+    //     var logo = null;
+    //     var options = {
+    //         "key": RAZORPAY_KEY,
+    //         "amount": total_amount,
+    //         "currency": "INR",
+    //         "name": name,
+    //         "description": "Payment " + $("meta[name='site_name']").attr("content"),
+    //         "image": logo,
+    //         "order_id": "",
+    //         "modal": {
+    //             "ondismiss": function(){
+    //                 window.location.reload();
+    //             }
+    //         },
+    //         "handler": function(response) {
+    //             $("#razorpay_payment_id").val(response.razorpay_payment_id);
+    //             $.ajax({
+    //                 type: 'POST',
+    //                 url  : '{{ @route("vendor.add-wallet-balance-page") }}',
+    //                 data: $('#wallet_form').serialize(),
+    //                 success: function(data) {
+    //                     // console.log(data);
+    //                     if(data.status === 'success'){
+    //                         Swal.fire({
+    //                             title: "Success",
+    //                             text: data.success,
+    //                             icon: "success"
+    //                         });
+    //                         setTimeout(function() {
+    //                             swal.close();
+    //                             window.location.reload();
+    //                         }, 3000);
+    //                     }else{
+    //                         Swal.fire({
+    //                             title: "Sorry",
+    //                             text: data.error,
+    //                             icon: "error"
+    //                         });
+    //                         setTimeout(function() {
+    //                             swal.close();
+    //                             window.location.reload();
+    //                         }, 3000);
+    //                     }
+    //                 },
+    //                 statusCode: {
+    //                     500: function() {
+    //                         Swal.fire({
+    //                             title: "Sorry",
+    //                             text: "SERVER ERROR",
+    //                             icon: "error"
+    //                         });
+    //                         setTimeout(function() {
+    //                             swal.close();
+    //                             window.location.reload();
+    //                         }, 3000);
+    //                     } 
+    //                 }
+    //             });
+    //         },
+    //         "prefill": {
+    //             "name": name,
+    //             "email": email,
+    //         },
+    //         "theme": {
+    //             "color": "#F37254"
+    //         }
+    //     };
+    //     var rzp1 = new Razorpay(options);
+    //     rzp1.open();
+    // }
 </script>
 @endsection

@@ -1,5 +1,12 @@
 @extends('layouts/website/app')
 @section('content')
+
+<style>
+    header, nav, .navbar, .site-header {
+        display: none !important;
+    }
+</style>
+
 <section class="hero-section">
     <div class="container-fluid px-0">
         <img src="{{asset('assets/img/hero-background.png')}}" alt="" class="img-fluid" />

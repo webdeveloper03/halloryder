@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Website\WebsiteController;
 use App\Http\Controllers\Website\CheckoutController;
+use App\Http\Controllers\User\RideController;
+use App\Http\Controllers\Vendor\WalletController;
 
 /*
 |--------------------------------------------------------------------------
@@ -34,3 +36,6 @@ Route::post('/ride-payment', [CheckoutController::class, 'ridePayment'])->name('
 Route::get('/refund-policy', [WebsiteController::class, 'refundPolicy'])->name('website.refund-policy-page');
 Route::get('/privacy-policy', [WebsiteController::class, 'privacyPolicy'])->name('website.privacy-policy-page');
 Route::get('/terms-and-conditions', [WebsiteController::class, 'termsConditions'])->name('website.terms-conditions-page');
+
+Route::any('/cash-free-payment-response', [RideController::class, 'cashFreePaymentResponse'])->name('website.cash-free-payment-response-page');
+Route::any('/cash-free-vendor-response', [WalletController::class, 'cashFreeVendorResponse'])->name('website.cash-free-vendor-response-page');

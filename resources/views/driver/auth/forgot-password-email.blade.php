@@ -1,5 +1,12 @@
 @extends('layouts/website/app')
 @section('content')
+
+<style>
+    header, nav, .navbar, .site-header {
+        display: none !important;
+    }
+</style>
+
 <section class="hero-section">
     <div class="container-fluid px-0">
         <img src="{{asset('assets/img/hero-background.png')}}" alt="" class="img-fluid" />
@@ -36,18 +43,12 @@
             email: {
                 required: true,
                 email:true,
-            },
-            password:{
-                required:true,
             }
         },
         messages: {
             email: {
                 required: 'Please enter the email address',
-                email: 'Please enter the valid email address',
-            },
-            password:{
-                required: 'Please enter the password',
+                email: 'Please enter a valid email address',
             }
         },
         errorElement: 'span',

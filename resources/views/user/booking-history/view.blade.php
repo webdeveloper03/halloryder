@@ -223,7 +223,8 @@ if(isset($booking->ride_details_data->car_type_details) && !is_null($booking->ri
                                         </td>
                                         <td class="bg-transparent border border-dark">
                                             @if($charge_payment->payment_status == 2 && $charge_payment->payment_type == 2)
-                                                <a href="javascript:void(0);" class="btn btn-success pay_now" data-payment_id="{{$charge_payment->id}}" data-total_amount="{{$charge_payment->total_amount}}" data-sub_total_amount="{{$charge_payment->total_amount}}">Pay Now</a>
+                                                <!--<a href="javascript:void(0);" class="btn btn-success pay_now" data-payment_id="{{$charge_payment->id}}" data-total_amount="{{$charge_payment->total_amount}}" data-sub_total_amount="{{$charge_payment->total_amount}}">Pay Now</a>-->
+                                                <a href="{{@route('user.cash-free-payment-page',['ride_id'=>$ride->id,'payment_id'=>$charge_payment->id])}}" class="btn btn-success">Pay Now</a>
                                             @else
                                                 <a href="{{@route('user.booking-invoice-page',['booking_id'=>$ride->id])}}" class="btn btn-success"><i class="fas fa-file-download"></i></a>
                                             @endif
@@ -554,93 +555,93 @@ if(isset($booking->ride_details_data->car_type_details) && !is_null($booking->ri
         }
     });
 </script>
-<script>
-    $(document).on('click','.pay_now',function(){
-        Swal.fire({
-            title: 'Please Wait!',
-            html: 'Processing...',
-            allowOutsideClick: false,
-            showCancelButton: false,
-            showConfirmButton: false,
-            onBeforeOpen: () => {
-                Swal.showLoading()
-            },
-        });
-        var amount = $(this).attr('data-total_amount');
-        var sub_tot_amount = $(this).attr('data-sub_total_amount');
-        var payment_id = $(this).attr('data-payment_id');
-        var total_amount = amount * 100;
-        var name = "{{ Auth::user()->name }}";
-        var email = "{{ Auth::user()->email }}";
-        var logo = null;
-        var options = {
-            "key": "{{ env('RAZORPAY_KEY') }}",
-            "amount": total_amount,
-            "currency": "INR",
-            "name": name,
-            "description": "Payment {{ config('app.name', 'SelfyClub') }}",
-            "image": logo,
-            "order_id": "",
-            "modal": {
-                "ondismiss": function(){
-                    window.location.replace("{{ url('/user/booking-history/view/'.$booking_id) }}");
-                }
-            },
-            "handler": function(response) {
-                $.ajax({
-                    url  : '{{@route("user.booking-payment-page")}}',
-                    type: 'POST',
-                    data: { 
-                        payment : 1, 
-                        payment_id : payment_id, 
-                        total_amount : amount,
-                        sub_total_amount : sub_tot_amount,
-                        razorpay_payment_id : response.razorpay_payment_id,
-                        ride_id: '{{$ride->id}}',
-                        booking_id: '{{$booking_id}}',
-                    },
-                    success: function(data) {
-                        // window.location.href = data.redirect_url;
-                        if(data.status === 'success')
-                        {
-                            Swal.fire({
-                                title: "Success",
-                                text: data.success,
-                                icon: "success"
-                            });
-                            setTimeout(function() {
-                                window.location.href = "{{ url('/user/booking-history/view/'.$booking_id) }}";
-                            }, 5000);
-                        }
-                        else
-                        {
-                            Swal.fire({
-                                title: "Sorry",
-                                text: data.error,
-                                icon: "error"
-                            });
-                            setTimeout(function() {
-                                window.location.href = "{{ url('/user/booking-history/view/'.$booking_id) }}";
-                            }, 5000);
-                        }
-                    },
-                    statusCode: {
-                        500: function() {
-                            alert('SERVER ERROR');
-                        }
-                    }
-                });
-            },
-            "prefill": {
-                "name": name,
-                "email": email,
-            },
-            "theme": {
-                "color": "#F37254"
-            }
-        };
-        var rzp1 = new Razorpay(options);
-        rzp1.open();
-    });
-</script>
+// <script>
+//     $(document).on('click','.pay_now',function(){
+//         Swal.fire({
+//             title: 'Please Wait!',
+//             html: 'Processing...',
+//             allowOutsideClick: false,
+//             showCancelButton: false,
+//             showConfirmButton: false,
+//             onBeforeOpen: () => {
+//                 Swal.showLoading()
+//             },
+//         });
+//         var amount = $(this).attr('data-total_amount');
+//         var sub_tot_amount = $(this).attr('data-sub_total_amount');
+//         var payment_id = $(this).attr('data-payment_id');
+//         var total_amount = amount * 100;
+//         var name = "{{ Auth::user()->name }}";
+//         var email = "{{ Auth::user()->email }}";
+//         var logo = null;
+//         var options = {
+//             "key": "{{ env('RAZORPAY_KEY') }}",
+//             "amount": total_amount,
+//             "currency": "INR",
+//             "name": name,
+//             "description": "Payment {{ config('app.name', 'SelfyClub') }}",
+//             "image": logo,
+//             "order_id": "",
+//             "modal": {
+//                 "ondismiss": function(){
+//                     window.location.replace("{{ url('/user/booking-history/view/'.$booking_id) }}");
+//                 }
+//             },
+//             "handler": function(response) {
+//                 $.ajax({
+//                     url  : '{{@route("user.booking-payment-page")}}',
+//                     type: 'POST',
+//                     data: { 
+//                         payment : 1, 
+//                         payment_id : payment_id, 
+//                         total_amount : amount,
+//                         sub_total_amount : sub_tot_amount,
+//                         razorpay_payment_id : response.razorpay_payment_id,
+//                         ride_id: '{{$ride->id}}',
+//                         booking_id: '{{$booking_id}}',
+//                     },
+//                     success: function(data) {
+//                         // window.location.href = data.redirect_url;
+//                         if(data.status === 'success')
+//                         {
+//                             Swal.fire({
+//                                 title: "Success",
+//                                 text: data.success,
+//                                 icon: "success"
+//                             });
+//                             setTimeout(function() {
+//                                 window.location.href = "{{ url('/user/booking-history/view/'.$booking_id) }}";
+//                             }, 5000);
+//                         }
+//                         else
+//                         {
+//                             Swal.fire({
+//                                 title: "Sorry",
+//                                 text: data.error,
+//                                 icon: "error"
+//                             });
+//                             setTimeout(function() {
+//                                 window.location.href = "{{ url('/user/booking-history/view/'.$booking_id) }}";
+//                             }, 5000);
+//                         }
+//                     },
+//                     statusCode: {
+//                         500: function() {
+//                             alert('SERVER ERROR');
+//                         }
+//                     }
+//                 });
+//             },
+//             "prefill": {
+//                 "name": name,
+//                 "email": email,
+//             },
+//             "theme": {
+//                 "color": "#F37254"
+//             }
+//         };
+//         var rzp1 = new Razorpay(options);
+//         rzp1.open();
+//     });
+// </script>
 @endsection

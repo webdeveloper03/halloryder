@@ -19,6 +19,7 @@ use Mail;
 use App\Mail\BookingPaymentMail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use LoveyCom\CashFree\PaymentGateway\Order as CashFreeOrder;
 use Razorpay\Api\Api;
 use DB;
 use Exception;
@@ -320,6 +321,101 @@ class RideController extends Controller
             }
         } catch (Exception $e) {
             return response()->json(['status'=>"error",'error' => 'Server Error']);
+        }
+    }
+    
+    public function cashFreePayment(Request $request,$ride_id,$payment_id)
+    {
+        try 
+        {
+            $whr_ride['id'] = $request->ride_id;
+            $ride = Ride::where($whr_ride)->first();
+
+            if(is_null($ride)){
+                return redirect()->back()->with('error','Ride not found');
+            }
+
+            $whr_ride_pay['id'] = $request->payment_id;
+            $whr_ride_pay['user_id'] = auth()->user()->id;
+            $ride_payment = RidePayment::where($whr_ride_pay)->first();
+
+            if(is_null($ride)){
+               return redirect()->back()->with('error','Payment not found');
+            }
+            
+            $cash_free_order = new CashFreeOrder();
+            $od["orderId"] = $ride_payment->payment_uuid;
+            $od["orderAmount"] = $ride_payment->total_amount;
+            $od["orderNote"] = $ride_payment->payment_uuid;
+            $od["customerPhone"] = Auth::user()->phone_number;
+            $od["customerName"] = Auth::user()->name;
+            $od["customerEmail"] = Auth::user()->email;
+            $od["returnUrl"] = @route('website.cash-free-payment-response-page');
+            $od["notifyUrl"] = @route('website.cash-free-payment-response-page');
+            $order_create = $cash_free_order->create($od);
+            $link = $cash_free_order->getLink($od['orderId']);
+            if(property_exists($link,'paymentLink')){
+                return redirect($link->paymentLink);    
+            }else{
+                return redirect()->back()->withInput($request->all())->with('error','Payment gateway error!');
+            }
+            
+        } catch (Exception $e) {
+            return redirect()->back()->with('error','something went wrong please try again later.');
+        }
+    }
+    
+    public function cashFreePaymentResponse(Request $request)
+    {
+        try 
+        {
+            $transaction = RidePayment::where('payment_uuid', $request->orderId)->first();
+            if(!is_null($transaction)){
+                Auth::loginUsingId($transaction->user_id);
+                $user = User::find($transaction->user_id);
+                if($request->txStatus == 'SUCCESS'){
+                    $transaction->payment_status = 1;
+                    $transaction->payment_method = "Cashfree";
+                    $transaction->reference_id = $request->referenceId;
+                    $transaction->payment_details = json_encode($_POST);
+                    $transaction->save();
+                    return redirect()->route('user.dashboard-page')->with('success','Payment completed!');
+                }elseif($request->txStatus == 'CANCELLED'){
+                    // $transaction ->update([
+                    //     'payment_status' => 3,
+                    //     'payment_method' => "Cashfree",
+                    //     'reference_id' => $request->referenceId,
+                    //     'payment_details' => json_encode($_POST),
+                    // ]);
+                    $transaction->payment_status = 3;
+                    $transaction->payment_method = "Cashfree";
+                    $transaction->reference_id = $request->referenceId;
+                    $transaction->payment_details = json_encode($_POST);
+                    $transaction->save();
+                    return redirect()->route('user.dashboard-page')->with('success','Payment cancelled!');
+                }elseif($request->txStatus == 'FAILED'){
+                    // $transaction->update([
+                    //     'payment_status' => 4,
+                    //     'payment_method' => "Cashfree",
+                    //     'reference_id' => $request->referenceId,
+                    //     'payment_details' => json_encode($_POST),
+                    // ]);
+                    $transaction->payment_status = 4;
+                    $transaction->payment_method = "Cashfree";
+                    $transaction->reference_id = $request->referenceId;
+                    $transaction->payment_details = json_encode($_POST);
+                    $transaction->save();
+                    return redirect()->route('user.dashboard-page')->with('success','Payment Failed!');
+                }else{
+                    return redirect()->route('user.dashboard-page')->with('success','Payment Pending!');
+                }
+            }
+            else{
+                return redirect()->route('user.index-page')->with('error', 'Payment not found!');
+            }
+        } catch (Exception $e) {
+            dd($e);
+            return redirect()->route('user.index-page')->with('error',$e->getMessage());
         }
     }
 }

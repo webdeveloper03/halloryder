@@ -12,6 +12,7 @@ class VerifyCsrfToken extends Middleware
      * @var array
      */
     protected $except = [
-        //
+        '/cash-free-payment-response',
+        '/cash-free-vendor-response',
     ];
 }

@@ -1,5 +1,12 @@
 @extends('layouts/website/app')
 @section('content')
+
+<style>
+    header, nav, .navbar, .site-header {
+        display: none !important;
+    }
+</style>
+
 <section class="hero-section">
     <div class="container-fluid px-0">
         <img src="{{asset('assets/img/hero-background.png')}}" alt="" class="img-fluid" />
@@ -21,7 +28,7 @@
             </div>
             <div class="mb-3">
                 <label class="form-label mb-1">Phone Number <span class="text-danger">*</span></label>
-                <input type="number" class="form-control bg-transparent border border-dark" id="phone_number" name="phone_number" value="{{old('phone_number')}}" placeholder="Phone Number" required data-msg-required="Please enter the phone number" oninput="javascript: if (this.value.length &gt; this.maxLength) this.value = this.value.slice(0, this.maxLength);" maxlength="10" />
+                <input type="number" class="form-control bg-transparent border border-dark" id="phone_number" name="phone_number" value="{{old('phone_number')}}" placeholder="Phone Number" required data-msg-required="Please enter the phone number" oninput="javascript: if (this.value.length > this.maxLength) this.value = this.value.slice(0, this.maxLength);" maxlength="10" />
                 @error('phone_number')
                     <span class="text-danger" role="alert">
                             <strong>{{ $message }}</strong>
@@ -224,15 +231,15 @@
     });
 </script>
 <script>
-	$(document).on('change','#state_id',function(){
-		$.ajax({
-			url  : '{{@route("driver.get-sign-up-city")}}',
-			type : 'POST',
-			data : { state_id : $(this).val() },
-			success : function(html){
-				$('#city_id').html(html);
-			}
-		});
-	});
+    $(document).on('change','#state_id',function(){
+        $.ajax({
+            url  : '{{@route("driver.get-sign-up-city")}}',
+            type : 'POST',
+            data : { state_id : $(this).val() },
+            success : function(html){
+                $('#city_id').html(html);
+            }
+        });
+    });
 </script>
 @endsection

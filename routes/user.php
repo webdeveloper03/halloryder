@@ -53,6 +53,7 @@ Route::group(['middleware' => ['is_user']], function () {
     Route::post('/booking-history/ajax-review', [RideController::class, 'booking_ajax_review'])->name('booking-ajax-review-page');
     Route::get('/booking-history/invoice/{booking_id}', [RideController::class, 'booking_invoice'])->name('booking-invoice-page');
     Route::post('/ride/extra-time-payment', [RideController::class, 'rideExtraTimePayment'])->name('ride-extra-time-payment-page');
-     Route::post('/booking-payment', [RideController::class, 'bookingPayment'])->name('booking-payment-page');
+    Route::post('/booking-payment', [RideController::class, 'bookingPayment'])->name('booking-payment-page');
+    Route::get('/cash-free-payment/{ride_id}/{payment_id}', [RideController::class, 'cashFreePayment'])->name('cash-free-payment-page');
 
 });
